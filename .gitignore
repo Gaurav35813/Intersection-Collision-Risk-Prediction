@@ -13,3 +13,4 @@ results/*
 
 .ipynb_checkpoints/
 .vscode/
+*.pt
