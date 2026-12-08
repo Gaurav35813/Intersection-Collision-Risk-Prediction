@@ -5,7 +5,7 @@ from ultralytics import YOLO
 
 # Input and output paths
 video_path = "data/intersection_video.mp4"
-output_path = "results/road_user_detection_baseline.mp4"
+output_path = "results/road_user_detection_1280.mp4"
 
 os.makedirs("results", exist_ok=True)
 
@@ -59,7 +59,7 @@ while True:
         frame,
         classes=road_user_classes,
         imgsz=1280,
-        conf=0.20,
+        conf=0.25,
         iou=0.50,
         max_det=300,
         verbose=False

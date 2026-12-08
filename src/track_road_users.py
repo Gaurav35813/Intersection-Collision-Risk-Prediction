@@ -1,4 +1,4 @@
-
+import numpy as np
 import cv2
 from ultralytics import YOLO
 
@@ -10,7 +10,7 @@ road_user_classes = [0, 1, 2, 3, 5, 7, 16, 17, 18, 19]
 
 # Input and output paths
 video_path = "data/intersection_video.mp4"
-output_path = "results/road_user_tracking.mp4"
+output_path = "results/road_user_tracking_masked.mp4"
 
 # Open video
 cap = cv2.VideoCapture(video_path)
@@ -35,11 +35,21 @@ while True:
 
     if not ret:
         break
+    # Mask the static poster
+    poster_polygon = np.array([
+     [650, 230],
+     [745, 230],
+     [745, 300],
+     [650, 300]
+    ], dtype=np.int32)
+
+    cv2.fillPoly(frame, [poster_polygon], (0, 0, 0))
+
 
     results = model.track(
         frame,
         persist=True,
-        tracker="bytetrack.yaml",
+        tracker="bytetrack_custom.yaml",
         classes=road_user_classes,
         imgsz=1280,
         conf=0.20,
