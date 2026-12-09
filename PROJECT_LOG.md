@@ -1,0 +1,105 @@
+# Research Project Log
+
+## Project
+
+**Title:** Intersection Collision Risk Prediction Using Computer Vision
+**Repository:** `https://github.com/Gaurav35813/Intersection-Collision-Risk-Prediction`
+**Branch:** `main`
+**Last audited:** 2026-12-09
+
+## Problem statement
+
+Investigate whether road-user localization and temporal tracking in intersection video can support prediction of potential collision conflicts. The repository README states an intended pipeline involving vehicle detection/tracking, trajectory analysis, speed estimation, conflict points, and risk estimation. Collision-risk prediction itself is not yet implemented or validated in the inspected code.
+
+## Objectives and research questions
+
+- Build and evaluate exactly two approaches: YOLO11n + ByteTrack and SAM 2.1 segmentation/tracking.
+- Compare them under matched data, object categories, observation windows, risk definitions, prediction horizons, and evaluation protocol.
+- Determine whether localization/trajectory differences affect collision-risk prediction. This remains an open question; no comparison results are available.
+
+## Dataset audit
+
+**Observed local source:** `data/intersection_video.mp4`, 20,117,736 bytes. The file begins with an ISO Base Media/MP4 `ftyp isom` signature. Its source/provenance, scene/date, license, annotation availability, and completeness are not documented in repository files. OpenCV decoding and video properties could not be checked in this session because the active Python 3.13.13 environment lacks `cv2`; no project dependencies are installed. Do not infer video duration, frame rate, resolution, or validity from the container signature.
+
+`data/main.py` is a duplicate-style OpenCV viewer referencing `intersection_video.mp4` relative to its working directory. It is not listed in the recent tracked file tree and its purpose/provenance is unclear. Preserve it pending review.
+
+**Preprocessing status: IN PROGRESS.** Scripts exist for frame extraction and video processing, and local frame images exist. There is no dataset manifest, annotation inventory, checksum, or verified metadata record.
+
+## Repository structure observed
+
+- `main.py`: OpenCV video viewer/properties script.
+- `data/`: local MP4 and `main.py`; data ignored by Git.
+- `src/`: detection, ByteTrack, trajectory extraction, track-gap and tracking-quality analysis, camera-motion analysis, plots, and audits.
+- `results/`: local CSVs, images, extracted frames, and annotated videos; ignored by Git.
+- `bytetrack_custom.yaml`: tracker thresholds/buffer configuration.
+- `yolo11n.pt`: local 5,613,764-byte weights file; ignored by Git; exact provenance/version not logged.
+- `requirements.txt`: OpenCV, NumPy, Pandas, Matplotlib, Ultralytics, Streamlit, without pinned versions.
+- `notebooks/`: directory exists; no notebook files observed.
+
+## Experimental methodology and status
+
+### Experiment 1 — YOLO11n + ByteTrack
+
+**Status: IN PROGRESS (prototype and local outputs present; not independently reproducible/validated).** `src/detect_road_users.py` runs pretrained `yolo11n.pt` inference; it does not train the model. `src/track_road_users.py` uses Ultralytics tracking with `bytetrack_custom.yaml`, selected COCO classes, and a hard-coded polygon mask. Trajectory scripts derive bounding-box center coordinates. Additional scripts inspect sampled detections, gaps, track durations, class summaries, camera motion, and plots. Parameters differ between scripts (for example default versus custom tracker, `imgsz=1280`, confidence thresholds, poster masking); no finalized fair-comparison configuration exists. No ground-truth boxes, identities, trajectories, or risk labels are documented.
+
+Existing local outputs include annotated MP4s, CSVs, plots, and sampled frames. They are ignored by Git and cannot be counted or inspected in the current dependency-free environment. Their existence is evidence of previous local processing, not a verified performance result. No detection, tracking, trajectory, or risk metrics against ground truth are recorded.
+
+### Experiment 2 — SAM 2.1
+
+**Status: NOT STARTED.** No SAM scripts, configs, checkpoints, prompts, masks, or outputs were found. Point-prompt initialization and video mask propagation are the planned method. Determine suitable pretrained/adaptation procedure and category handling before implementation; do not presume model training is required.
+
+## Training history and configuration
+
+No model training history, training dataset, fine-tuning configuration, seeds, or trained checkpoint is documented. A YOLO weights file is present locally, and code calls it for inference. This must not be described as project training. SAM training/adaptation status is not started/unknown.
+
+## Evaluation and results
+
+No verified quantitative results are recorded. Required annotations have not been located/documented. Detection metrics (precision, recall, mAP), tracking metrics (IDF1, HOTA, MOTA, identity switches), trajectory metrics (ADE/FDE), and collision-risk metrics (precision, recall, F1, false-alarm rate, lead time) are pending and must only be computed when suitable ground truth exists. Pixel-space trajectories alone do not establish physical speed or collision risk; calibration/geometry and risk labels/definitions remain outstanding.
+
+## Decisions and known issues
+
+- Exactly two experimental approaches are in scope; no additional approach without researcher approval.
+- Preserve existing scripts and outputs; audit before consolidating.
+- Dataset provenance and video readability are unverified because required decoder dependencies are unavailable in the active environment.
+- Hard-coded poster polygon in tracking/trajectory scripts and inconsistent configurations may affect reproducibility and must be explicitly assessed for fair comparison.
+- A fixed `FPS = 59` appears in analysis scripts, but actual source-video FPS could not be verified. Do not use it as a confirmed property until metadata is decoded.
+- Current scripts are standalone and use relative paths; dependency versions are unpinned.
+- No labeled ground truth, collision event definitions, calibration, or prediction horizon has been identified.
+- `.gitignore` excludes `data/*`, `results/*`, and `*.pt`, so source video, outputs, and YOLO weights are absent from GitHub by design.
+
+## Current task status
+
+| Task | Status | Evidence / next action |
+|---|---|---|
+| YOLO/ByteTrack prototype | IN PROGRESS | Scripts and local outputs exist; pin configuration and validate in a provisioned environment. |
+| SAM 2.1 approach | NOT STARTED | Design point-prompt and propagation protocol after dataset audit. |
+| Dataset provenance, integrity, metadata, annotations audit | IN PROGRESS | MP4 file and signature observed; install/provision decoder or use suitable environment; verify metadata and inspect labels/source. |
+| Fair shared evaluation protocol | NOT STARTED | Define categories, time windows, collision-risk labels/thresholds, horizons, and metrics based on available data. |
+| Collision-risk estimation | NOT STARTED | Define scientifically justified conflict/risk formulation and required calibration/ground truth. |
+| Training/adaptation plan | IN PROGRESS | No training has started. Decide pretrained inference versus adaptation/fine-tuning only after data/annotation and task audit. |
+| Reproducible environment/config | NOT STARTED | Pin dependencies and record model/checkpoint provenance and parameters. |
+
+## Planned next steps before training
+
+1. Provision the project dependencies in an isolated environment and verify the MP4 by decoding it; record codec, FPS, frame count, dimensions, duration, and checksum.
+2. Establish video provenance/license and locate any available annotations/labels; inspect representative frames and identify corruption, scene coverage, categories, and usable observation windows.
+3. Audit and reconcile the existing script configurations (including class set, polygon masking, tracker thresholds, and the hard-coded 59 FPS assumption) without overwriting prior outputs.
+4. Write a shared evaluation protocol: categories, sample/window selection, risk definition, horizons, coordinate/calibration needs, ground-truth requirements, and applicable metrics.
+5. Document separate methodology for pretrained YOLO inference/adaptation and SAM 2.1 prompt-based propagation/adaptation, with model versions/checkpoints, compute needs, parameters, and reproducibility settings.
+6. Present the completed dataset audit and training/adaptation plan to the researcher. Do not launch a training run before that review.
+
+## References
+
+No papers or external dataset references are currently recorded in repository materials. Add verified primary references and the dataset citation during provenance/methodology work; do not invent citations.
+
+## Git history and synchronization
+
+Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracking scripts; add analysis tools for tracking quality and motion.” Earlier commits: `999b6e1` (YOLO/ByteTrack tracking), `19ba094` (OpenCV video processing), `1a8e8c6` (frame extraction), `a110c9f` (dependencies and ignore rules), `37443c4` (initial structure/documentation). At audit start, local `main` matched `origin/main` and worktree was clean. This session adds the initial permanent research instructions and log; synchronization will be recorded after commit/push verification.
+
+## 2026-12-09 session update
+
+- Added this permanent `AGENTS.md` and initialized `PROJECT_LOG.md` from repository and local artifact inspection.
+- Verified the current `main` initially matched `origin/main` at `b19e4ba`, with a clean worktree. No source code, dataset, weights, or generated outputs were changed.
+- Verified local dataset file path and byte size plus MP4 container signature only. Video decode and artifact-content inspection remain unverified because Python 3.13.13 has none of the declared project dependencies installed (`cv2`, NumPy, Pandas, Matplotlib, Ultralytics, Torch, SAM package absent).
+- No training or inference was started. No experimental result was generated or claimed.
+- Documentation review: `git diff --check` passed after removing trailing whitespace. Committed and pushed as `4fdf5e9` (`Document research protocol and project status`); `origin/main` verified at the same commit.
