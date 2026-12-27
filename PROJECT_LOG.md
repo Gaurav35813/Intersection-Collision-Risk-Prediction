@@ -131,3 +131,21 @@ Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracki
 - Read-only smoke command called `build_manifest()` on the local ZIP and confirmed 20,171 records, 17 groups, 651 sequences, 19,520 numeric frame paths, and 651 anchor records; sequence counts were 31 for 650 sequences and 21 for one. It read member names only; no archive files were extracted or changed.
 - `git diff --check` passed. No detector/tracker scripts, inference, training, performance evaluation, or general project test suite was run.
 - Dataset ZIP is external and was not staged. Commit/push and remote verification follow.
+
+
+## 2026-12-27 frame-based pipeline task started
+
+- User designated IDD Temporal Test Part II as development data; it is not an independent final test set. A separate dataset is planned for final evaluation.
+- Objective: add in-memory ZIP image iteration, then a configurable YOLO11n + ByteTrack sequence runner and local CSV/visual outputs while preserving video scripts. First inspect separate labels/metadata; do not claim metrics without suitable ground truth.
+- Starting state: clean `main` at `db1fb4d`, aligned with `origin/main`. Existing manifest indexes paths only; existing detector/tracker scripts are hard-coded video scripts.
+- Current constraints: keep the ZIP outside Git and unmodified; start with reader and metadata audit, and proceed only where runtime dependencies/weights permit honest verification.
+
+
+## 2026-12-27 in-memory frame reader and pipeline blocker
+
+- Extended `src/dataset/idd_temporal.py` with `iter_sequence_frames()`: filters by optional group/sequence, reads image bytes from ZIP directly into Pillow RGB images, orders numeric frames and anchor explicitly, and raises a clear error on invalid image bytes. Group/sequence identifiers in each record make sequence-boundary changes explicit to the consumer; no temporal continuity or identity is implied.
+- Added two tests for in-memory ordering/decoding and invalid image handling. Ran `python -m unittest tests.test_idd_temporal -v`: 7 tests passed.
+- Read-only smoke command iterated the first three frames from local group `00134`, sequence `244765`; observed frame IDs 1773, 1774, 1775, all 1920x1080. Nothing was extracted or written to the dataset ZIP.
+- Checked import availability: Pillow present; `ultralytics` and `cv2` absent. No local `yolo11n.pt` exists in the repository root. Therefore frame-based YOLO/ByteTrack inference and annotated/CSV output generation are blocked in this environment. No detector, tracker, or performance claims are made.
+- ZIP inventory has images only. In the Downloads directory, matching local items were the ZIP and two PDFs, not annotation/metadata packages. External official labels remain unverified.
+- Updated status accordingly. No training, tuning, model inference, or metric evaluation was run. `git diff --check` and commit/push status recorded after review.

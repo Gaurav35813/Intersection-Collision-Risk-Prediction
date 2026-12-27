@@ -2,7 +2,7 @@
 
 ## Current state (2026-12-27)
 
-The repository contains an existing YOLO11n + ByteTrack video prototype and analysis scripts. This is not yet a collision-risk prediction system: no future-trajectory model, risk estimator, ground-truth evaluation, or validated results are present. The repository also has a separate planned SAM 2.1 comparison documented in `AGENTS.md`; the new IDD work should fit the existing two-approach scope.
+The repository contains an existing YOLO11n + ByteTrack video prototype and analysis scripts. The IDD ZIP adapter can now decode selected frames in memory; frame-based detection/tracking has not yet run because `ultralytics` and OpenCV are unavailable in the active Python environment. This is not yet a collision-risk prediction system: no future-trajectory model, risk estimator, ground-truth evaluation, or validated results are present. The repository also has a separate planned SAM 2.1 comparison documented in `AGENTS.md`; the new IDD work should fit the existing two-approach scope.
 
 ## Repository audit
 
@@ -11,14 +11,14 @@ The repository contains an existing YOLO11n + ByteTrack video prototype and anal
 - `src/extract_trajectories.py` and `src/extract_trajectories_buffer60.py` track video and export frame index, track ID, class, box, center, and confidence. The first uses stock ByteTrack; the second uses custom ByteTrack and poster masking. Both use script-relative hard-coded paths and do not include sequence ID or timestamps.
 - Other scripts cover frame extraction, visualization, track-gap/quality analysis, class analysis, detection audits, and camera motion. They are standalone; full behavior and outputs were not executed during this audit.
 - `main.py` is an OpenCV video viewer. `requirements.txt` lists unpinned dependencies. Existing code uses relative paths and differs in thresholds, tracker configuration, and masking.
-- An IDD Temporal ZIP path manifest adapter now exists at `src/dataset/idd_temporal.py`. Future-trajectory prediction, collision-risk estimation, and ground-truth evaluation remain unimplemented.
+- An IDD Temporal ZIP manifest and in-memory image iterator exist at `src/dataset/idd_temporal.py`. Future-trajectory prediction, collision-risk estimation, and ground-truth evaluation remain unimplemented.
 - Git was clean on `main`, aligned with `origin/main` at `d8ceb83` before this status update.
 
 ## IDD Temporal Test Part II archive inspection
 
 Inspected ZIP at `C:\Users\Gaura\Favorites\Downloads\idd_temporal_test_2.zip` without extracting or changing source files. The archive is about 8.4 GB and contains 20,840 entries: 669 directory entries and 20,171 files, all `.jpeg`. `ZipFile.testzip()` returned no corrupt member. Files are grouped under `idd_temporal_test_2/<5-digit group>/<sequence-id>_leftImg8bit/`: 651 sequence directories across 17 group directories. 650 sequences contain 31 JPEGs each; one contains 21. File names have two patterns: 19,520 zero-padded numeric `<frame-number>.jpeg` names and 651 `<sequence-id>_leftImg8bit.jpeg` names. ZIP listing order is not chronological. Numeric frame identifiers can be sorted within each sequence; the sequence-id basename image must be explicitly interpreted as the sequence anchor (its exact position in time is not established by this audit).
 
-Decoded and verified three JPEGs directly from ZIP bytes in memory using Pillow; all were 1920x1080 RGB JPEGs. No extraction or writes to the source archive occurred. The ZIP contains no non-JPEG files, so it provides no annotation or metadata files internally. External annotations or metadata may exist elsewhere, but have not been located or verified. Filenames do not establish timestamps, frame sampling interval, continuous capture, identity consistency, or ground-truth tracking IDs. Do not infer these or treat numeric order as proof of continuity. Dataset remains reserved for schema and integration checks only; do not train, tune, select models, or make performance claims on it.
+Decoded and verified three JPEGs directly from ZIP bytes in memory using Pillow; all were 1920x1080 RGB JPEGs. No extraction or writes to the source archive occurred. The ZIP contains no non-JPEG files, so it provides no annotation or metadata files internally. The local Downloads inspection found the ZIP and two PDFs, but no separate annotation package; external official annotations/metadata have not been located or verified. Filenames do not establish timestamps, frame sampling interval, continuous capture, identity consistency, or ground-truth tracking IDs. Do not infer these or treat numeric order as proof of continuity. Dataset remains reserved for schema and integration checks only; do not train, tune, select models, or make performance claims on it.
 
 ## Pipeline mapping and next implementation plan
 

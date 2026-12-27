@@ -11,6 +11,9 @@ from pathlib import PurePosixPath
 import re
 import zipfile
 from typing import Iterable
+from io import BytesIO
+
+from PIL import Image, UnidentifiedImageError
 
 
 _GROUP_RE = re.compile(r"\d{5}")
@@ -77,3 +80,27 @@ def build_manifest(zip_path: str) -> list[FrameRecord]:
             if record is not None:
                 records.append(record)
     return sorted(records, key=lambda r: (r.group_id, r.sequence_id, r.is_sequence_anchor, r.frame_id or -1, r.archive_path))
+
+
+def iter_sequence_frames(zip_path: str, group_id: str | None = None, sequence_id: str | None = None):
+    """Yield ``(record, RGB PIL image)`` from selected ZIP sequences in memory.
+
+    Records are ordered by group, sequence, numeric frame ID, then the
+    explicitly marked anchor. Consumers must reset temporal state when the
+    ``(group_id, sequence_id)`` pair changes. Image bytes are read from the
+    archive and never extracted to disk.
+    """
+    manifest = build_manifest(zip_path)
+    selected = [
+        record for record in manifest
+        if (group_id is None or record.group_id == group_id)
+        and (sequence_id is None or record.sequence_id == sequence_id)
+    ]
+    with zipfile.ZipFile(zip_path) as archive:
+        for record in selected:
+            try:
+                with Image.open(BytesIO(archive.read(record.archive_path))) as image:
+                    image.load()
+                    yield record, image.convert("RGB")
+            except (KeyError, OSError, UnidentifiedImageError) as exc:
+                raise ValueError(f"Could not decode ZIP image: {record.archive_path}") from exc
