@@ -11,7 +11,7 @@ from src.dataset.idd_temporal import iter_sequence_frames
 
 
 CSV_FIELDS = [
-    "group_id", "sequence_id", "frame_id", "is_sequence_anchor", "class_id",
+    "group_id", "sequence_id", "frame_id", "is_sequence_anchor", "track_id", "class_id",
     "class_name", "confidence", "x1", "y1", "x2", "y2", "center_x", "center_y",
 ]
 
@@ -25,8 +25,9 @@ def run_detection(
     confidence: float = 0.25,
     image_size: int = 1280,
     max_frames: int | None = None,
+    tracker: str = "bytetrack_custom.yaml",
 ) -> int:
-    """Run YOLO predictions and save CSV rows plus annotated JPEGs."""
+    """Run YOLO + ByteTrack and save CSV rows plus annotated JPEGs."""
     try:
         import numpy as np
         from ultralytics import YOLO
@@ -34,30 +35,40 @@ def run_detection(
         raise RuntimeError("Detection requires numpy and ultralytics; install project runtime requirements first") from exc
 
     weights_path = Path(weights)
-    if not weights_path.is_file():
+    # Ultralytics downloads official model names (for example ``yolo11n.pt``)
+    # to its local cache. Explicit paths must already exist.
+    if not weights_path.is_file() and weights_path.name != "yolo11n.pt":
         raise FileNotFoundError(f"YOLO weights not found: {weights_path}")
     output_root = Path(output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
-    model = YOLO(str(weights_path))
+    model = YOLO(str(weights_path) if weights_path.is_file() else weights_path.name)
     rows: list[dict[str, Any]] = []
     saved_frames = 0
+    active_sequence: tuple[str, str] | None = None
     for record, pil_image in iter_sequence_frames(zip_path, group_id, sequence_id):
         if max_frames is not None and saved_frames >= max_frames:
             break
         image = np.asarray(pil_image)
-        result = model.predict(image, conf=confidence, imgsz=image_size, verbose=False)[0]
+        current_sequence = (record.group_id, record.sequence_id)
+        if active_sequence is not None and current_sequence != active_sequence:
+            for tracker_instance in getattr(model.predictor, "trackers", []):
+                tracker_instance.reset()
+        active_sequence = current_sequence
+        result = model.track(image, persist=True, tracker=tracker, conf=confidence, imgsz=image_size, verbose=False)[0]
         boxes = result.boxes
         if boxes is not None and len(boxes):
             coordinates = boxes.xyxy.cpu().numpy()
             classes = boxes.cls.int().cpu().numpy()
             confidences = boxes.conf.cpu().numpy()
-            for box, class_id, score in zip(coordinates, classes, confidences):
+            track_ids = boxes.id.int().cpu().numpy() if boxes.id is not None else [None] * len(boxes)
+            for box, class_id, score, track_id in zip(coordinates, classes, confidences, track_ids):
                 x1, y1, x2, y2 = map(float, box)
                 rows.append({
                     "group_id": record.group_id,
                     "sequence_id": record.sequence_id,
                     "frame_id": "" if record.frame_id is None else record.frame_id,
                     "is_sequence_anchor": record.is_sequence_anchor,
+                    "track_id": "" if track_id is None else int(track_id),
                     "class_id": int(class_id),
                     "class_name": model.names[int(class_id)],
                     "confidence": float(score),
@@ -90,6 +101,7 @@ def main() -> None:
     parser.add_argument("--confidence", type=float, default=0.25)
     parser.add_argument("--image-size", type=int, default=1280)
     parser.add_argument("--max-frames", type=int)
+    parser.add_argument("--tracker", default="bytetrack_custom.yaml")
     args = parser.parse_args()
     run_detection(**vars(args))
 

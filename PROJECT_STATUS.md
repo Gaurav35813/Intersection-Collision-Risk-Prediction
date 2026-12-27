@@ -2,7 +2,7 @@
 
 ## Current state (2026-12-27)
 
-The repository contains an existing YOLO11n + ByteTrack video prototype and analysis scripts. The IDD ZIP adapter can now decode selected frames in memory; frame-based detection/tracking has not yet run because `ultralytics` and OpenCV are unavailable in the active Python environment. This is not yet a collision-risk prediction system: no future-trajectory model, risk estimator, ground-truth evaluation, or validated results are present. The repository also has a separate planned SAM 2.1 comparison documented in `AGENTS.md`; the new IDD work should fit the existing two-approach scope.
+The repository contains an existing YOLO11n + ByteTrack video prototype and analysis scripts. The IDD ZIP adapter can now decode selected frames in memory; frame-based detection/tracking has not yet completed. The active base Python lacks inference dependencies, but a separate `intersection` Conda environment has compatible Python 3.10, PyTorch, Ultralytics, and OpenCV. The first model initialization/download smoke attempt did not finish and was interrupted; no outputs were verified. This is not yet a collision-risk prediction system: no future-trajectory model, risk estimator, ground-truth evaluation, or validated results are present. The repository also has a separate planned SAM 2.1 comparison documented in `AGENTS.md`; the new IDD work should fit the existing two-approach scope.
 
 ## Repository audit
 
@@ -11,7 +11,7 @@ The repository contains an existing YOLO11n + ByteTrack video prototype and anal
 - `src/extract_trajectories.py` and `src/extract_trajectories_buffer60.py` track video and export frame index, track ID, class, box, center, and confidence. The first uses stock ByteTrack; the second uses custom ByteTrack and poster masking. Both use script-relative hard-coded paths and do not include sequence ID or timestamps.
 - Other scripts cover frame extraction, visualization, track-gap/quality analysis, class analysis, detection audits, and camera motion. They are standalone; full behavior and outputs were not executed during this audit.
 - `main.py` is an OpenCV video viewer. `requirements.txt` lists unpinned dependencies. Existing code uses relative paths and differs in thresholds, tracker configuration, and masking.
-- An IDD Temporal ZIP manifest and in-memory image iterator exist at `src/dataset/idd_temporal.py`. A configurable pretrained YOLO frame-detection CLI exists at `src/detect_idd_frames.py`; it can write per-frame annotated JPEGs and a detection CSV when runtime dependencies and weights are available. Existing video workflows remain unchanged. Future-trajectory prediction, collision-risk estimation, and ground-truth evaluation remain unimplemented.
+- An IDD Temporal ZIP manifest and in-memory image iterator exist at `src/dataset/idd_temporal.py`. A configurable pretrained YOLO + ByteTrack frame CLI exists at `src/detect_idd_frames.py`; it can write per-frame annotated JPEGs and a sequence-scoped prediction CSV when runtime dependencies and weights are available. Runtime inference has not yet been verified. Existing video workflows remain unchanged. Future-trajectory prediction, collision-risk estimation, and ground-truth evaluation remain unimplemented.
 - Git was clean on `main`, aligned with `origin/main` at `d8ceb83` before this status update.
 
 ## IDD Temporal Test Part II archive inspection

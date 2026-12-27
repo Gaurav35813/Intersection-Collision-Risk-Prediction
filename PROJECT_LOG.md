@@ -164,3 +164,12 @@ Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracki
 - Attempted one-frame inference on group `00134`, sequence `244765`; it stopped before model loading because `ultralytics` is not installed. Earlier environment probe also found no `torch` or `cv2`, and no local `yolo11n.pt`. No detections/annotations were generated.
 - No separate label package was found in the dataset ZIP; local Downloads contained only the ZIP and two PDFs matching the dataset context. Detection accuracy cannot be measured from currently verified files.
 - User clarified desired end state: process dataset image sequences through the project pipeline and produce new results alongside previous video outputs. Current CLI covers detection output only; ByteTrack integration and runtime execution remain pending dependency/model availability.
+
+
+## 2026-12-27 YOLO + ByteTrack smoke attempt
+
+- Located the `intersection` Conda environment (Python 3.10.20, PyTorch 2.14.1+cpu, Ultralytics 8.4.226, OpenCV and Pillow available). No model weights file exists in the repository.
+- Extended the configurable IDD frame CLI to call Ultralytics tracking with the existing custom ByteTrack YAML, export track IDs, and reset available tracker instances when group/sequence changes. Updated model loading to allow Ultralytics to resolve/download the official `yolo11n.pt` asset by model name.
+- Attempted a 2-frame smoke run on group `00134`, sequence `244765`, at image size 640, output `results/idd_smoke_tmp`. The command remained running during model initialization/download and was interrupted before producing verified outputs. No full inference or replacement of old results occurred.
+- Conda environment package inspection succeeded. Official model page states YOLO11 pretrained weights download from Ultralytics assets on first use; source reference: https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt. Download completion and model provenance on disk are not yet verified.
+- Old results remain untouched. The separate IDD results folder has no verified outputs. Tests/docs and Git synchronization remain to be checked for this partial stage.
