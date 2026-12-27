@@ -113,3 +113,12 @@ Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracki
 - Created `RESEARCH_HANDOFF_FOR_GEMINI.md` from tracked documentation/configuration/source evidence. Unknown provenance/license and annotation availability, missing verified video metadata, unpinned dependencies, absent model-weight provenance, and no validated risk results are explicitly marked unknown or undocumented.
 - Validation: reviewed Markdown claims against repository evidence and ran `git diff --check`. No project scripts, inference, training, or tests were run; no runtime result is claimed.
 - Only `PROJECT_LOG.md` and `RESEARCH_HANDOFF_FOR_GEMINI.md` are candidates for staging. Ignored data, weights, generated outputs, and unrelated files are excluded. Commit/push and remote verification state will be recorded after synchronization.
+
+
+## 2026-12-27 IDD Temporal Test Part II schema audit
+
+- Audited the ZIP central directory at `C:\Users\Gaura\Favorites\Downloads\idd_temporal_test_2.zip` without extracting files. It contains 20,840 entries (669 directories, 20,171 `.jpeg` files), 651 sequence directories across 17 groups. 650 sequences contain 31 images and one contains 21.
+- Observed two image filename patterns: numeric frame names and one `<sequence-id>_leftImg8bit.jpeg` name per sequence. ZIP order is not chronological. Numeric IDs can be sorted within a sequence, but the anchor image's temporal position is not proven.
+- `ZipFile.testzip()` returned `None`. Three JPEGs were decoded and verified from ZIP bytes in memory using Pillow; each was 1920x1080 RGB. No extraction or dataset writes occurred. The ZIP contains no non-JPEG files, so annotation/metadata files are absent from the archive; external files have not been located. Timestamp availability, sampling interval, continuity, identity consistency, and ground-truth tracking IDs remain unverified.
+- Updated `PROJECT_STATUS.md` with these findings and a loader-only next step. No project scripts, model inference, training, or tests were run. No result or performance claim is made.
+- Documentation validation and synchronization follow in this commit. Dataset remains outside the repository.

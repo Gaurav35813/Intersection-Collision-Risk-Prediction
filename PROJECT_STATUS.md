@@ -16,9 +16,9 @@ The repository contains an existing YOLO11n + ByteTrack video prototype and anal
 
 ## IDD Temporal Test Part II archive inspection
 
-Inspected ZIP central directory at `C:\Users\Gaura\Favorites\Downloads\idd_temporal_test_2.zip` without extracting or changing source files. Archive is about 8.4 GB, has 20,840 entries, and `ZipFile.testzip()` returned no corrupt member. All 20,171 files with extensions are `.jpeg`; 669 entries are directory entries. Paths are under `idd_temporal_test_2/<numeric-looking-group>/<numeric-looking-sequence>_leftImg8bit/`. One sequence directory includes a basename-style JPEG and zero-padded numeric JPEG names. The observed listing order is not chronological, so a loader must explicitly sort parsed frame identifiers and handle the basename case deliberately.
+Inspected ZIP at `C:\Users\Gaura\Favorites\Downloads\idd_temporal_test_2.zip` without extracting or changing source files. The archive is about 8.4 GB and contains 20,840 entries: 669 directory entries and 20,171 files, all `.jpeg`. `ZipFile.testzip()` returned no corrupt member. Files are grouped under `idd_temporal_test_2/<5-digit group>/<sequence-id>_leftImg8bit/`: 651 sequence directories across 17 group directories. 650 sequences contain 31 JPEGs each; one contains 21. File names have two patterns: 19,520 zero-padded numeric `<frame-number>.jpeg` names and 651 `<sequence-id>_leftImg8bit.jpeg` names. ZIP listing order is not chronological. Numeric frame identifiers can be sorted within each sequence; the sequence-id basename image must be explicitly interpreted as the sequence anchor (its exact position in time is not established by this audit).
 
-This is archive-layout evidence only. Annotation formats, labels, metadata, exact sequence/frame counts, timestamp availability, image readability/dimensions, temporal continuity, identity consistency, and tracking IDs remain unknown. No images were extracted or decoded, and no labels were identified from the filename suffix inventory. Do not assume identity supervision exists. Dataset remains reserved for schema and integration checks only; do not train, tune, select models, or make performance claims on it.
+Decoded and verified three JPEGs directly from ZIP bytes in memory using Pillow; all were 1920x1080 RGB JPEGs. No extraction or writes to the source archive occurred. The ZIP contains no non-JPEG files, so it provides no annotation or metadata files internally. External annotations or metadata may exist elsewhere, but have not been located or verified. Filenames do not establish timestamps, frame sampling interval, continuous capture, identity consistency, or ground-truth tracking IDs. Do not infer these or treat numeric order as proof of continuity. Dataset remains reserved for schema and integration checks only; do not train, tune, select models, or make performance claims on it.
 
 ## Pipeline mapping and next implementation plan
 
@@ -31,6 +31,6 @@ This is archive-layout evidence only. Annotation formats, labels, metadata, exac
 
 ## Validation and synchronization
 
-- Verified: repository source and guidance files were read; ZIP archive index and member integrity were inspected; no archive extraction occurred.
-- Not run: project scripts, image decoding, model inference, or tests. No experimental result is claimed.
-- `PROJECT_STATUS.md` is a new local status artifact. It has not been committed or pushed.
+- Verified: repository guidance, status/log, README, and relevant scripts were read; full ZIP central directory was inventoried; ZIP integrity check passed; three in-memory JPEG decode/verification checks passed. No extraction occurred.
+- Not run: project scripts, model inference, training, or tests. No experimental result is claimed.
+- Documentation updates are pending review/commit/push.
