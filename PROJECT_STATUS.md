@@ -11,7 +11,7 @@ The repository contains an existing YOLO11n + ByteTrack video prototype and anal
 - `src/extract_trajectories.py` and `src/extract_trajectories_buffer60.py` track video and export frame index, track ID, class, box, center, and confidence. The first uses stock ByteTrack; the second uses custom ByteTrack and poster masking. Both use script-relative hard-coded paths and do not include sequence ID or timestamps.
 - Other scripts cover frame extraction, visualization, track-gap/quality analysis, class analysis, detection audits, and camera motion. They are standalone; full behavior and outputs were not executed during this audit.
 - `main.py` is an OpenCV video viewer. `requirements.txt` lists unpinned dependencies. Existing code uses relative paths and differs in thresholds, tracker configuration, and masking.
-- No dataset adapter, future-trajectory prediction, collision-risk estimation, or ground-truth evaluation implementation was found.
+- An IDD Temporal ZIP path manifest adapter now exists at `src/dataset/idd_temporal.py`. Future-trajectory prediction, collision-risk estimation, and ground-truth evaluation remain unimplemented.
 - Git was clean on `main`, aligned with `origin/main` at `d8ceb83` before this status update.
 
 ## IDD Temporal Test Part II archive inspection

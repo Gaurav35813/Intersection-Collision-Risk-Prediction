@@ -122,3 +122,12 @@ Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracki
 - `ZipFile.testzip()` returned `None`. Three JPEGs were decoded and verified from ZIP bytes in memory using Pillow; each was 1920x1080 RGB. No extraction or dataset writes occurred. The ZIP contains no non-JPEG files, so annotation/metadata files are absent from the archive; external files have not been located. Timestamp availability, sampling interval, continuity, identity consistency, and ground-truth tracking IDs remain unverified.
 - Updated `PROJECT_STATUS.md` with these findings and a loader-only next step. No project scripts, model inference, training, or tests were run. No result or performance claim is made.
 - Documentation validation and synchronization follow in this commit. Dataset remains outside the repository.
+
+
+## 2026-12-27 IDD Temporal manifest implementation
+
+- Added `src/dataset/idd_temporal.py` with path parsing for numeric frame JPEGs and sequence-id `_leftImg8bit.jpeg` anchors, plus deterministic sequence-local ordering and ZIP path manifest generation. Anchor records have `frame_id=None` and an explicit flag; no timestamp, continuity, identity, or annotation is inferred. The module reads only ZIP member paths and never extracts files.
+- Added five focused unit tests in `tests/test_idd_temporal.py` for both naming forms, unsupported paths, ordering, and manifest generation without extraction. Command: `python -m unittest tests.test_idd_temporal -v` — 5 tests passed.
+- Read-only smoke command called `build_manifest()` on the local ZIP and confirmed 20,171 records, 17 groups, 651 sequences, 19,520 numeric frame paths, and 651 anchor records; sequence counts were 31 for 650 sequences and 21 for one. It read member names only; no archive files were extracted or changed.
+- `git diff --check` passed. No detector/tracker scripts, inference, training, performance evaluation, or general project test suite was run.
+- Dataset ZIP is external and was not staged. Commit/push and remote verification follow.
