@@ -149,3 +149,18 @@ Latest observed commit: `b19e4ba` (2026-12-08), “Refactor detection and tracki
 - Checked import availability: Pillow present; `ultralytics` and `cv2` absent. No local `yolo11n.pt` exists in the repository root. Therefore frame-based YOLO/ByteTrack inference and annotated/CSV output generation are blocked in this environment. No detector, tracker, or performance claims are made.
 - ZIP inventory has images only. In the Downloads directory, matching local items were the ZIP and two PDFs, not annotation/metadata packages. External official labels remain unverified.
 - Updated status accordingly. No training, tuning, model inference, or metric evaluation was run. `git diff --check` and commit/push status recorded after review.
+
+
+## 2026-12-27 IDD object detection stage started
+
+- User confirmed the next objective is detecting objects in the frame data. Current environment inspection found Python 3.13.13 without torch, ultralytics, or OpenCV and no local model weights.
+- Plan: add a configurable pretrained YOLO frame detection CLI with CSV and annotated frame outputs, keeping optional runtime imports so dataset tests still run. Run focused tests and command validation; report inference as blocked until dependencies and weights are present.
+
+
+## 2026-12-27 configurable frame detection entry point
+
+- Added `src/detect_idd_frames.py`, a configurable YOLO detection CLI that consumes the in-memory ZIP frame iterator and writes per-sequence annotated JPEGs plus a `detections.csv` containing sequence/frame identifiers, predicted class/confidence, and bounding boxes/centers. It accepts ZIP, weights, output directory, group/sequence filters, confidence, image size, and frame limit. Existing video scripts/results were not modified.
+- `python -m src.detect_idd_frames --help` passed. Python compilation passed for the new CLI and ZIP reader. `python -m unittest tests.test_idd_temporal -v` passed (7 tests).
+- Attempted one-frame inference on group `00134`, sequence `244765`; it stopped before model loading because `ultralytics` is not installed. Earlier environment probe also found no `torch` or `cv2`, and no local `yolo11n.pt`. No detections/annotations were generated.
+- No separate label package was found in the dataset ZIP; local Downloads contained only the ZIP and two PDFs matching the dataset context. Detection accuracy cannot be measured from currently verified files.
+- User clarified desired end state: process dataset image sequences through the project pipeline and produce new results alongside previous video outputs. Current CLI covers detection output only; ByteTrack integration and runtime execution remain pending dependency/model availability.
